@@ -2,25 +2,31 @@
 % Please edit documentation in R/keys.R
 \name{provider_registry}
 \alias{provider_registry}
-\title{Provider registry}
+\title{Look up providers and their default models}
 \usage{
 provider_registry(
   default_models = getOption("LLMR.shiny.default_models", character())
 )
 }
 \arguments{
-\item{default_models}{A named character vector of provider model defaults.}
+\item{default_models}{A character vector of model IDs named by provider.
+Providers you leave out keep their built-in defaults.}
 }
 \value{
-A data frame of \code{provider}, \code{display}, and \code{default_model}.
+A data frame with one row per provider. \code{provider} is the ID,
+\code{display} is the name shown in the sidebar and \code{default_model} is the
+suggested model ID.
 }
 \description{
-The registry supplies a working default model for each provider. Set the
-\code{LLMR.shiny.default_models} option to a named character vector to replace
-selected defaults without changing the others.
+The sidebar suggests a model for each provider. Users can type another
+model ID. Set the \code{LLMR.shiny.default_models} option to change the
+suggestions for your R session.
 }
 \details{
-Built-in defaults are \verb{openai/gpt-oss-20b} for Groq and Together,
-\verb{gpt-4o-mini} for OpenAI, \code{claude-haiku-4-5} for Anthropic,
-\code{deepseek-v4-flash} for DeepSeek, and \code{gemini-3.1-flash-lite} for Gemini.
+The defaults are \verb{openai/gpt-oss-20b} for Groq, \code{gpt-6-luna} for OpenAI,
+\code{claude-haiku-5-5} for Anthropic, \verb{Qwen/Qwen3.5-9B} for Together,
+\code{deepseek-flash} for DeepSeek, and \code{gemini-3.5-flash-lite} for Gemini.
+}
+\examples{
+provider_registry(c(groq = "openai/gpt-oss-120b"))
 }

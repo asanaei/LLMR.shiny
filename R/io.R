@@ -1,23 +1,26 @@
-# io.R -------------------------------------------------------------------------
-# Input/output: read uploaded CSVs, map user columns to the names a package API
-# expects, and coerce arbitrary results to a display table.
-
-#' Read an uploaded CSV (a Shiny fileInput value)
+#' Read a CSV uploaded in Shiny
 #'
-#' By default every column's type is inferred, as [utils::read.csv()] does, so
-#' an identifier such as `001` becomes the number 1 and two identifiers `001`
-#' and `01` become the same value. To keep identifiers and text exactly as
-#' written, read with `col_classes = "character"` and `na_strings =
-#' character(0)`, and convert the other columns afterwards with
-#' `utils::type.convert(x, as.is = TRUE, na.strings = "NA")`, which reproduces
-#' the default inference.
+#' [utils::read.csv()] infers column types by default. In a column of
+#' digits, the IDs `001` and `01` both become 1. Use
+#' `col_classes = "character"` and `na_strings = character(0)` to keep
+#' leading zeros and literal `"NA"` answers. You can convert individual
+#' columns with [utils::type.convert()] after reading the file.
 #'
-#' @param file A `fileInput` value (a list with `datapath`).
-#' @param col_classes Passed to [utils::read.csv()] as `colClasses`. The
-#'   default, `NA`, infers each column's type.
-#' @param na_strings Passed to [utils::read.csv()] as `na.strings`. The default
-#'   reads the text `"NA"` as missing.
-#' @return A data frame.
+#' @param file The value of [shiny::fileInput()] for one file.
+#'   Its `datapath` field gives the path to the uploaded file.
+#' @param col_classes Column types for the `colClasses` argument of
+#'   [utils::read.csv()]. The default, `NA`, lets R choose each type.
+#' @param na_strings Strings that R should read as missing. The default
+#'   treats `"NA"` as missing.
+#' @return A data frame with the CSV column names.
+#' @examples
+#' path <- tempfile(fileext = ".csv")
+#' writeLines(c("id,answer", "001,NA", "01,More buses"), path)
+#' upload <- list(datapath = path)
+#' answers <- read_csv_upload(upload, col_classes = "character",
+#'                            na_strings = character(0))
+#' map_columns(answers, "answer")
+#' unlink(path)
 #' @export
 read_csv_upload <- function(file, col_classes = NA, na_strings = "NA") {
   if (is.null(file) || is.null(file$datapath)) {
@@ -29,16 +32,17 @@ read_csv_upload <- function(file, col_classes = NA, na_strings = "NA") {
 
 #' Read a CSV from a path
 #'
-#' @param path File path.
+#' @param path The path to a CSV file.
 #' @inheritParams read_csv_upload
-#' @return A data frame.
+#' @return A data frame with the CSV column names.
+#' @seealso [read_csv_upload()] for how to keep IDs with leading zeros.
 #' @export
 read_csv_path <- function(path, col_classes = NA, na_strings = "NA") {
   utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
                   colClasses = col_classes, na.strings = na_strings)
 }
 
-#' Column names of a data frame, for a mapping select input
+#' List column names for a Shiny menu
 #'
 #' @param data A data frame.
 #' @return A character vector of column names.
@@ -47,24 +51,25 @@ column_names_for_mapping <- function(data) {
   names(as.data.frame(data))
 }
 
-#' Guess a column for a data-mapping role
+#' Suggest a column for text, labels or IDs
 #'
-#' Column names are matched without regard to case or common separators.
-#' When no recognized name remains, the first available column is returned.
-#' Text names include `text`, `body`, `content`, `response`, `message`, and
-#' `utterance`; label names include `label`, `labels`, `code`, `category`, and
-#' `class`; identifier names include `id`, `doc_id`, and `unit_id`.
+#' The function ignores case, spaces, and punctuation. It tries the names
+#' for each role in the order below. If none match, it returns the first
+#' available column.
+#'
+#' * Text uses `text`, `body`, `content`, `response`, `message`, or `utterance`.
+#' * Labels use `label`, `labels`, `code`, `category`, or `class`.
+#' * IDs use `id`, `doc_id`, or `unit_id`.
 #'
 #' @param cols A character vector of column names.
-#' @param kind The mapping role to identify: `"text"`, `"label"`, or `"id"`.
+#' @param kind The role to look for. Choose `"text"`, `"label"`, or `"id"`.
 #' @param exclude Column names that are already assigned to another role.
-#' @return One column name as a character vector of length one, or `NULL` when
-#'   no column remains.
+#' @return One column name, or `NULL` when no column remains.
 #' @export
 #' @examples
-#' cols <- c("id", "text", "label")
-#' text_col <- guess_column(cols, "text")
-#' guess_column(cols, "label", exclude = text_col)
+#' cols <- c("Unit ID", "Body", "rating")
+#' guess_column(cols, "id")
+#' guess_column(cols, "label", exclude = c("Unit ID", "Body"))
 guess_column <- function(cols, kind = c("text", "label", "id"),
                          exclude = character()) {
   kind <- match.arg(kind)
@@ -91,15 +96,16 @@ guess_column <- function(cols, kind = c("text", "label", "id"),
   remaining[[1L]]
 }
 
-#' Validate a column mapping
+#' Check the columns selected for text and labels
 #'
-#' Columns are selected by name, so the data must have unique, non-empty column
-#' names.
+#' Each column must have a unique name. A name cannot be missing, empty
+#' or all spaces.
 #'
 #' @param data A data frame.
-#' @param text_col Required text column name.
-#' @param label_col Optional label column name; `NULL` or `""` for none.
-#' @return `TRUE`, or an error.
+#' @param text_col The name of the column that holds the text.
+#' @param label_col The name of the label column. Use `NULL` or `""` to omit it.
+#' @return `TRUE` if the names are valid. The function stops with an
+#'   error if a name is invalid or a selected column is missing.
 #' @export
 validate_column_mapping <- function(data, text_col, label_col = NULL) {
   cols <- column_names_for_mapping(data)
@@ -113,8 +119,7 @@ validate_column_mapping <- function(data, text_col, label_col = NULL) {
     stop(sprintf("The data have duplicate column names (%s); rename them before mapping.",
                  paste(dup, collapse = ", ")), call. = FALSE)
   }
-  # A NULL/length-0 text_col is the common "nothing selected yet" Shiny state;
-  # give a clear message rather than a base length-zero condition error.
+  # Shiny can supply NULL or a zero-length value before a column is selected.
   if (is.null(text_col) || length(text_col) != 1L || is.na(text_col) ||
       !nzchar(text_col)) {
     stop("No text column is selected.", call. = FALSE)
@@ -133,16 +138,17 @@ validate_column_mapping <- function(data, text_col, label_col = NULL) {
   TRUE
 }
 
-#' Map user columns to `text` (and optionally `labels`)
+#' Copy the selected columns into `text` and `labels`
 #'
-#' @param data A data frame.
-#' @param text_col Name of the column to become `text`.
-#' @param label_col Optional name of the column to become `labels`.
-#' @param keep_original Keep the original columns alongside the mapped ones.
-#'   A pre-existing `text` (or `labels`) column that is not itself the mapped
-#'   source is preserved under a `.original` suffix rather than overwritten.
-#' @return A data frame with a `text` column (and `labels` when requested),
-#'   always with one row per input row.
+#' [validate_column_mapping()] checks the column names before copying.
+#'
+#' @inheritParams validate_column_mapping
+#' @param keep_original Keep the input columns. If another column already
+#'   has the target name, the function adds `.original` to that column's
+#'   name and a number if needed. Set this to `FALSE` to keep only the
+#'   mapped columns.
+#' @return A data frame in input row order. The `text` column and the
+#'   optional `labels` column are character vectors.
 #' @export
 map_columns <- function(data, text_col, label_col = NULL, keep_original = TRUE) {
   data <- as.data.frame(data, stringsAsFactors = FALSE)
@@ -151,8 +157,6 @@ map_columns <- function(data, text_col, label_col = NULL, keep_original = TRUE) 
   want_labels <- !is.null(label_col) && nzchar(label_col)
   out <- if (keep_original) data else data.frame(row.names = seq_len(nrow(data)))
   if (keep_original) {
-    # The mapped names must not clobber a user's pre-existing column of the
-    # same name; move such a column aside under a ".original" suffix.
     sources <- c(text = text_col, if (want_labels) c(labels = label_col))
     for (target in names(sources)) {
       if (target %in% names(out) && !identical(sources[[target]], target)) {
@@ -168,17 +172,20 @@ map_columns <- function(data, text_col, label_col = NULL, keep_original = TRUE) 
   out
 }
 
-#' Coerce an arbitrary result to a display table
+#' Prepare a result for display as a table
 #'
-#' Data frames and matrices pass through (head-limited). For a list, name the
-#' component to display. Anything else becomes a one-column capture of its
-#' structure.
+#' The function takes the first rows of a data frame or matrix. For a list,
+#' choose a component by name. For other objects, the `output` column holds
+#' the text from [utils::str()].
 #'
 #' @param x Any object.
-#' @param max_rows Row cap for the display.
-#' @param component For a list, the name of the component to display.
-#' @param digits Number of significant digits used for ordinary double columns.
-#'   Integer, identifier, and nonnumeric columns are not changed.
+#' @param max_rows How many rows to show. The default is 500.
+#' @param component The name of the list component to display.
+#' @param digits How many significant digits to keep in numeric columns
+#'   with fractions among the displayed rows. The default is 3. The
+#'   function leaves whole-number columns and columns with a class alone.
+#'   It also skips names it recognizes as IDs, such as `item_id` and
+#'   `personID`. Store other identifiers as text to protect their digits.
 #' @return A data frame.
 #' @export
 #' @examples
@@ -202,9 +209,8 @@ as_display_table <- function(x, max_rows = 500L, component = NULL, digits = 3L) 
       column_names,
       ignore.case = TRUE
     ) | grepl("(Id|ID|Uuid|UUID|Guid|GUID)s?$", column_names)
-    # Counts are often stored as doubles; rounding them to significant digits
-    # would misreport them (123456 words as 123000), so only columns that
-    # actually carry fractions are rounded.
+    # Counts can be stored as doubles. A fractional value marks a column
+    # eligible for rounding.
     roundable <- vapply(
       out,
       function(column) {

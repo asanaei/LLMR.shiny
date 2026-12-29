@@ -1,25 +1,25 @@
 Package: LLMR.shiny
 Title: Shared 'Shiny' Components for 'LLMR' Family Applications
-Version: 0.1.3.9000
+Version: 0.2.0
 Authors@R:
     person("Ali", "Sanaei", , "sanaei@uchicago.edu", role = c("aut", "cre"))
-Description: Reusable 'Shiny' user interface and server components from
-    which the graphical applications in the 'LLMR' package family are
-    assembled.
+Description: Provides 'Shiny' controls and server functions for applications in
+    the 'LLMR' package family.
 License: MIT + file LICENSE
-URL: https://github.com/asanaei/LLMR.shiny
+URL: https://github.com/asanaei/LLMR.shiny, https://asanaei.github.io/LLMR.shiny/
 BugReports: https://github.com/asanaei/LLMR.shiny/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports:
     shiny (>= 1.5.0),
     bslib (>= 0.5.1),
     stats,
     utils
 Suggests:
-    LLMR (>= 0.8.8),
+    LLMR (>= 0.10.0),
+    future,
     DT,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

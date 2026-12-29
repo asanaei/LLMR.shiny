@@ -2,7 +2,7 @@
 % Please edit documentation in R/runners.R
 \name{build_llm_config}
 \alias{build_llm_config}
-\title{Build an LLM config}
+\title{Build a configuration from the sidebar settings}
 \usage{
 build_llm_config(
   provider,
@@ -14,21 +14,33 @@ build_llm_config(
 )
 }
 \arguments{
-\item{provider, model}{Provider and model ids.}
+\item{provider, model}{The provider ID and model ID.}
 
-\item{...}{Other arguments passed to \code{\link[LLMR:llm_config]{LLMR::llm_config()}}.}
+\item{...}{Other arguments for \code{\link[LLMR:llm_config]{LLMR::llm_config()}}.}
 
-\item{temperature}{Sampling temperature, or \code{NULL} to use the model default.}
+\item{temperature}{The sampling temperature.}
 
-\item{max_tokens}{Maximum output tokens, or \code{NULL}, \code{NA}, or \code{""} to use the
-model default.}
+\item{max_tokens}{The limit on output tokens.}
 
-\item{reasoning_effort}{Reasoning effort (\code{"low"}, \code{"medium"}, or \code{"high"}),
-or \code{NULL} or \code{""} to use the model default.}
+\item{reasoning_effort}{The effort level to request. The sidebar offers
+\code{"none"}, \code{"minimal"}, \code{"low"}, \code{"medium"}, \code{"high"}, \code{"xhigh"},
+and \code{"max"}. Support depends on the model. A blank leaves the choice
+to the model.}
 }
 \value{
-An \code{LLMR::llm_config}.
+An \code{llm_config} object. Building it makes no model call.
 }
 \description{
-Build an LLM config
+The function passes the settings to \code{\link[LLMR:llm_config]{LLMR::llm_config()}}. It leaves
+out blank settings (\code{NULL}, \code{NA}, or an empty string). A temperature
+of zero is an explicit setting. The model may use some of its output
+tokens for reasoning. Check \code{\link[=diagnostics_table]{diagnostics_table()}} after a run to see
+which settings LLMR left out of the request.
+}
+\examples{
+if (requireNamespace("LLMR", quietly = TRUE)) {
+  config <- build_llm_config("groq", provider_default_model("groq"),
+                             temperature = NA, reasoning_effort = "low")
+  config$model_params
+}
 }

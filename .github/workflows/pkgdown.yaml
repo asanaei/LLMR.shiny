@@ -45,7 +45,7 @@ jobs:
             run_dont_run = FALSE
           )
 
-      - name: Add AI usage capsule
+      - name: Copy optional site notes
         run: |
           if ls inst/ai/*.md >/dev/null 2>&1; then
             mkdir -p docs/ai

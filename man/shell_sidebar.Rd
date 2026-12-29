@@ -2,7 +2,7 @@
 % Please edit documentation in R/display.R
 \name{shell_sidebar}
 \alias{shell_sidebar}
-\title{The standard GUI sidebar: mode, live configuration, and usage}
+\title{Show the studio sidebar}
 \usage{
 shell_sidebar(
   id = NULL,
@@ -12,17 +12,23 @@ shell_sidebar(
 )
 }
 \arguments{
-\item{id}{The module namespace (or \code{NULL} for top-level inputs).}
+\item{id}{The module ID to pass to \code{\link[=shell_context]{shell_context()}}. Use \code{NULL} for
+inputs in the current namespace.}
 
-\item{default_provider}{Provider selected initially.}
+\item{default_provider}{The provider to select when the app opens.}
 
-\item{max_tokens_help}{Help text for a blank maximum-output-token field.}
+\item{max_tokens_help}{Help text beside the output token limit.}
 
-\item{max_tokens_placeholder}{Placeholder for the maximum-output-token field.}
+\item{max_tokens_placeholder}{Text to show when the limit is blank.}
 }
 \value{
-A \code{bslib::sidebar}.
+A \code{\link[bslib:sidebar]{bslib::sidebar()}} for a Shiny page.
 }
 \description{
-The standard GUI sidebar: mode, live configuration, and usage
+The sidebar starts in demo mode. In live mode, users can edit the
+model ID from \code{\link[=provider_registry]{provider_registry()}}. \code{\link[=build_llm_config]{build_llm_config()}} leaves out
+any generation setting the user leaves blank.
+}
+\seealso{
+\code{\link[=shell_context]{shell_context()}} for an example.
 }

@@ -2,20 +2,34 @@
 % Please edit documentation in R/guards.R
 \name{safe_llmr_call}
 \alias{safe_llmr_call}
-\title{Run an expression, capturing any error as a banner}
+\title{Run an expression and show errors in a banner}
 \usage{
 safe_llmr_call(expr, provider = NULL)
 }
 \arguments{
 \item{expr}{An expression to evaluate.}
 
-\item{provider}{Optional provider id, for an auth banner.}
+\item{provider}{The provider ID to use for an authentication error.
+The default uses the provider in the error, or Groq if none is given.}
 }
 \value{
-\code{list(ok, value, error, ui)}.
+A list. On success, \code{ok} is \code{TRUE} and \code{value} holds the result.
+Both \code{error} and \code{ui} are \code{NULL}. On failure, \code{ok} is \code{FALSE} and
+\code{value} is \code{NULL}. The \code{error} field holds the condition and \code{ui}
+holds the banner.
 }
 \description{
-Evaluates \code{expr}; on error returns a list with \code{ok = FALSE} and a ready-made
-\code{ui} banner (auth-aware) instead of stopping. On success returns
-\code{ok = TRUE} and the \code{value}.
+The banner distinguishes a missing API key from one the provider rejected.
+It omits the provider's authentication error text. Other errors show
+their message. Use \code{ui} to show the banner. The \code{error} field keeps
+the original condition, which may contain private details.
+}
+\details{
+A call can return a table with failed rows. Check its \code{success} column
+even when \code{ok} is \code{TRUE}.
+}
+\examples{
+answers <- data.frame(body = "More buses")
+attempt <- safe_llmr_call(map_columns(answers, "answer"))
+if (!attempt$ok) attempt$ui
 }

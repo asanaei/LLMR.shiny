@@ -2,21 +2,41 @@
 % Please edit documentation in R/display.R
 \name{shell_context}
 \alias{shell_context}
-\title{Wire the standard sidebar and return the shared reactive context}
+\title{Connect a sidebar to the Shiny server}
 \usage{
-shell_context(input, output, session)
+shell_context(input, output, session, id = NULL)
 }
 \arguments{
-\item{input, output, session}{The top-level Shiny server arguments.}
+\item{input, output, session}{The Shiny server arguments.}
+
+\item{id}{The ID passed to \code{\link[=shell_sidebar]{shell_sidebar()}}. Leave it \code{NULL} if the
+server arguments already belong to the sidebar's namespace.}
 }
 \value{
-A shared-context list.
+A list with reactive functions for \code{provider}, \code{model}, \code{mode},
+\code{temperature}, \code{max_tokens}, \code{reasoning_effort}, \code{key}, and \code{can_run}.
+Call \code{set_plan(calls, label)} to show a pending run. Call
+\code{add_usage(extract_token_counts(result))} to record usage and clear
+the pending run.
 }
 \description{
-Call once at the top of a GUI's server with the top-level \code{input}, \code{output},
-\code{session}. It keeps the model field in sync with the provider, renders the
-key and usage tiles, tracks usage, and returns a list of reactives and
-mutators (\code{provider}, \code{model}, \code{mode}, \code{temperature}, \code{max_tokens},
-\code{reasoning_effort}, \code{key}, \code{can_run}, \code{set_plan}, \code{add_usage}) for the
-per-package modules to consume.
+Call \code{shell_context()} once per sidebar. Each sidebar tracks its own
+usage. When the user switches providers, the model field shows the
+selected provider's default.
+}
+\details{
+\code{can_run()} returns \code{TRUE} in demo mode or when \code{\link[=key_state]{key_state()}} finds a
+key. The app must still check the input data. Only the provider can
+tell whether it accepts the key.
+}
+\examples{
+ui <- bslib::page_sidebar(
+  sidebar = shell_sidebar("survey"),
+  shiny::textOutput("mode")
+)
+server <- function(input, output, session) {
+  survey <- shell_context(input, output, session, id = "survey")
+  output$mode <- shiny::renderText(survey$mode())
+}
+app <- shiny::shinyApp(ui, server)
 }

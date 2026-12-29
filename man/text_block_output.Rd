@@ -2,20 +2,20 @@
 % Please edit documentation in R/display.R
 \name{text_block_output}
 \alias{text_block_output}
-\title{Output container for long text results}
+\title{Show long text in a scrollable box}
 \usage{
 text_block_output(id, height = "18rem")
 }
 \arguments{
-\item{id}{Output id passed to \code{\link[shiny:textOutput]{shiny::verbatimTextOutput()}}.}
+\item{id}{The output ID for \code{\link[shiny:verbatimTextOutput]{shiny::verbatimTextOutput()}}.}
 
-\item{height}{CSS height of the scrollable container.}
+\item{height}{The height of the box in CSS units.}
 }
 \value{
 A bordered, scrollable Shiny output container.
 }
 \description{
-Output container for long text results
+Show long text in a scrollable box
 }
 \examples{
 text_block_output("report")

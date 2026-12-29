@@ -2,27 +2,30 @@
 % Please edit documentation in R/io.R
 \name{as_display_table}
 \alias{as_display_table}
-\title{Coerce an arbitrary result to a display table}
+\title{Prepare a result for display as a table}
 \usage{
 as_display_table(x, max_rows = 500L, component = NULL, digits = 3L)
 }
 \arguments{
 \item{x}{Any object.}
 
-\item{max_rows}{Row cap for the display.}
+\item{max_rows}{How many rows to show. The default is 500.}
 
-\item{component}{For a list, the name of the component to display.}
+\item{component}{The name of the list component to display.}
 
-\item{digits}{Number of significant digits used for ordinary double columns.
-Integer, identifier, and nonnumeric columns are not changed.}
+\item{digits}{How many significant digits to keep in numeric columns
+with fractions among the displayed rows. The default is 3. The
+function leaves whole-number columns and columns with a class alone.
+It also skips names it recognizes as IDs, such as \code{item_id} and
+\code{personID}. Store other identifiers as text to protect their digits.}
 }
 \value{
 A data frame.
 }
 \description{
-Data frames and matrices pass through (head-limited). For a list, name the
-component to display. Anything else becomes a one-column capture of its
-structure.
+The function takes the first rows of a data frame or matrix. For a list,
+choose a component by name. For other objects, the \code{output} column holds
+the text from \code{\link[utils:str]{utils::str()}}.
 }
 \examples{
 x <- data.frame(

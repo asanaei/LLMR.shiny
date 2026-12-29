@@ -2,21 +2,22 @@
 % Please edit documentation in R/io.R
 \name{validate_column_mapping}
 \alias{validate_column_mapping}
-\title{Validate a column mapping}
+\title{Check the columns selected for text and labels}
 \usage{
 validate_column_mapping(data, text_col, label_col = NULL)
 }
 \arguments{
 \item{data}{A data frame.}
 
-\item{text_col}{Required text column name.}
+\item{text_col}{The name of the column that holds the text.}
 
-\item{label_col}{Optional label column name; \code{NULL} or \code{""} for none.}
+\item{label_col}{The name of the label column. Use \code{NULL} or \code{""} to omit it.}
 }
 \value{
-\code{TRUE}, or an error.
+\code{TRUE} if the names are valid. The function stops with an
+error if a name is invalid or a selected column is missing.
 }
 \description{
-Columns are selected by name, so the data must have unique, non-empty column
-names.
+Each column must have a unique name. A name cannot be missing, empty
+or all spaces.
 }

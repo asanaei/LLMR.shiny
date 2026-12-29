@@ -1,19 +1,11 @@
-# persona_selector.R --------------------------------------------------------
-# A dataset-agnostic Shiny module for choosing rows of a persona data frame. It
-# shows a compact, scrollable table (ordered as the data is ordered) and lets the
-# user toggle rows; the server returns the chosen row indices into the supplied
-# data. It knows nothing about focus groups or panels -- the caller decides what
-# the selected rows become. Uses DT, which is an optional dependency.
-
-#' UI for the persona selector module
+#' Add a persona table to a Shiny app
 #'
-#' Renders the selectable persona table. Pair with [persona_selector_server()].
-#' The table's height is set by the `height` argument of
-#' [persona_selector_server()], which controls the scrollable body.
+#' Pair the table with [persona_selector_server()] using the same ID.
+#' Set the table height in the server function.
 #'
-#' @param id Module id.
-#' @return Shiny UI elements for a live selection count and a `DT` output.
-#' @seealso [persona_selector_server()].
+#' @param id The Shiny module ID.
+#' @return Shiny controls for a selection count and a `DT` table. If
+#'   `DT` is missing, the app displays a message about installing it.
 #' @export
 persona_selector_ui <- function(id) {
   ns <- shiny::NS(id)
@@ -31,28 +23,40 @@ persona_selector_ui <- function(id) {
   )
 }
 
-#' Server for the persona selector module
+#' Get the rows selected in a persona table
 #'
-#' Renders a compact overview of `data` as a multi-select table, reports the
-#' live selected-row count, and returns the selected row indices (relative to
-#' `data`) as a reactive. When `data` carries the persona contract (see
-#' [LLMR::llm_persona_overview()]), the overview columns are chosen
-#' automatically; otherwise the first few columns are shown.
+#' The table starts in input order and includes up to 500 rows. The count
+#' tells users when the table shows only part of the data. The selector
+#' passes numbers to the table without display rounding. It sends
+#' plain numeric columns of whole numbers as text if a value has
+#' magnitude of at least 2^53. Supply IDs as text to keep leading zeros
+#' and digits beyond the precision of R numbers.
 #'
-#' @param id Module id.
-#' @param data A persona data frame (or a `reactive` returning one).
-#' @param overview Optional overview data frame, or a function `function(df)`
-#'   building one. Defaults to [LLMR::llm_persona_overview()] when LLMR is
-#'   available, else the first columns of `data`.
-#' @param page_length Rows per page in the table. Default `8`.
-#' @param height CSS height for the scrollable table body. Default `"260px"`.
-#' @param empty_selection_note Optional text appended to the count when no rows
-#'   are selected. Set `NULL` to show the count alone.
-#' @return A `reactive` returning an integer vector of selected row indices into
-#'   `data` (`integer(0)` when nothing is selected). When `DT` is not installed
-#'   the module renders nothing and the reactive is always `integer(0)`,
-#'   matching the install guidance shown by [persona_selector_ui()].
-#' @seealso [persona_selector_ui()].
+#' @param id The ID you gave [persona_selector_ui()].
+#' @param data A data frame with one row per person, or a reactive
+#'   expression that returns one.
+#' @param overview A data frame in the same row order as `data`, or a
+#'   function that builds one from `data`. The default uses
+#'   [LLMR::llm_persona_overview()] when available. If LLMR is missing,
+#'   the table shows the first six columns of `data`. If the default
+#'   overview fails, the function warns and shows those columns.
+#' @param page_length The number of rows per page. The default is 8.
+#' @param height The height of the scrollable table body in CSS units.
+#' @param empty_selection_note Text to show when the user selects no rows.
+#'   The default says the app will draw a sample. The selector itself
+#'   draws no sample. Set this to `NULL` to show only the count.
+#' @return A reactive expression that returns the selected row numbers
+#'   in `data` as integers. It returns `integer(0)` when the selection
+#'   is empty or `DT` is missing.
+#' @examples
+#' people <- data.frame(id = c("001", "002"), age = c(24, 51))
+#' ui <- shiny::fluidPage(persona_selector_ui("people"), shiny::tableOutput("chosen"))
+#' server <- function(input, output, session) {
+#'   selected <- persona_selector_server("people", people, overview = people,
+#'                                       empty_selection_note = NULL)
+#'   output$chosen <- shiny::renderTable(people[selected(), , drop = FALSE])
+#' }
+#' app <- shiny::shinyApp(ui, server)
 #' @export
 persona_selector_server <- function(id, data, overview = NULL,
                                     page_length = 8L, height = "260px",
@@ -67,13 +71,27 @@ persona_selector_server <- function(id, data, overview = NULL,
     overview_r <- shiny::reactive({
       d <- data_r()
       if (is.null(d)) return(NULL)
-      if (is.function(overview)) return(overview(d))
-      if (!is.null(overview)) return(overview)
-      if (requireNamespace("LLMR", quietly = TRUE)) {
-        ov <- try(LLMR::llm_persona_overview(d), silent = TRUE)
-        if (!inherits(ov, "try-error")) return(ov)
+      ov <- overview
+      if (is.null(ov) && pkg_available("LLMR")) {
+        ov <- tryCatch(LLMR::llm_persona_overview(d), error = function(e) {
+          warning("The persona overview failed. The table shows up to six input columns. ",
+                  conditionMessage(e), call. = FALSE)
+          NULL
+        })
       }
-      as.data.frame(d[, seq_len(min(6L, ncol(d))), drop = FALSE])
+      if (is.null(ov)) ov <- d[, seq_len(min(6L, ncol(d))), drop = FALSE]
+      if (is.function(ov)) ov <- ov(d)
+      if (is.null(ov)) return(NULL)
+      # JavaScript cannot distinguish every integer at or above 2^53 in magnitude.
+      ov <- utils::head(as.data.frame(ov), 500L)
+      for (i in seq_along(ov)) {
+        x <- ov[[i]]
+        if (is.double(x) && !is.object(x) && any(abs(x) >= 2^53, na.rm = TRUE) &&
+            all(x == trunc(x), na.rm = TRUE)) {
+          ov[[i]] <- ifelse(is.na(x), NA_character_, sprintf("%.0f", x))
+        }
+      }
+      ov
     })
 
     selected_r <- shiny::reactive({
@@ -84,22 +102,20 @@ persona_selector_server <- function(id, data, overview = NULL,
     output$selection_count <- shiny::renderText({
       d <- data_r()
       total <- if (is.null(d)) 0L else NROW(d)
+      shown <- NROW(overview_r())
       selected <- length(selected_r())
-      if (selected == 0L) {
-        count <- paste0("0 of ", total, " selected.")
-        if (length(empty_selection_note)) {
-          paste(count, empty_selection_note)
-        } else {
-          count
-        }
-      } else {
-        paste0(selected, " of ", total, " selected.")
+      count <- paste0(selected, " of ", total, " selected.")
+      if (shown < total) {
+        count <- paste0("Showing ", shown, " of ", total, " rows. ", count)
       }
+      if (!selected && length(empty_selection_note)) {
+        count <- paste(count, empty_selection_note)
+      }
+      count
     })
 
     output$table <- DT::renderDT({
-      ov <- overview_r(); shiny::req(ov)
-      ov <- as_display_table(ov)
+      ov <- shiny::req(overview_r())
       DT::datatable(
         ov, selection = "multiple", rownames = TRUE,
         options = list(pageLength = page_length, scrollX = TRUE,

@@ -2,20 +2,19 @@
 % Please edit documentation in R/guards.R
 \name{condition_category}
 \alias{condition_category}
-\title{Error category of a caught condition}
+\title{Find the category of an error}
 \usage{
 condition_category(e)
 }
 \arguments{
-\item{e}{A condition.}
+\item{e}{A condition, such as the \code{error} from \code{\link[=safe_llmr_call]{safe_llmr_call()}}.}
 }
 \value{
-A length-1 character category (e.g. \code{"auth"}, \code{"rate_limit"},
-\code{"param"}, \code{"server"}, \code{"unknown"}), or \code{NA}.
+The category as a string, or \code{NA} if the condition has none.
 }
 \description{
-LLMR's classed errors carry their category in the condition class
-(\code{llmr_api_auth_error}, \code{llmr_api_rate_limit_error}, and so on); the class is
-read first. A plain \code{category} field or attribute is honored as a fallback
-for conditions built by other tools.
+The function checks the error class first. For example,
+\code{llmr_api_rate_limit_error} gives \code{"rate_limit"}. If the class has no
+category, the function checks the \code{category} field and then the
+attribute of the same name.
 }

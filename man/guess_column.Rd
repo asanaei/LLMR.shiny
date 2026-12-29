@@ -2,30 +2,34 @@
 % Please edit documentation in R/io.R
 \name{guess_column}
 \alias{guess_column}
-\title{Guess a column for a data-mapping role}
+\title{Suggest a column for text, labels or IDs}
 \usage{
 guess_column(cols, kind = c("text", "label", "id"), exclude = character())
 }
 \arguments{
 \item{cols}{A character vector of column names.}
 
-\item{kind}{The mapping role to identify: \code{"text"}, \code{"label"}, or \code{"id"}.}
+\item{kind}{The role to look for. Choose \code{"text"}, \code{"label"}, or \code{"id"}.}
 
 \item{exclude}{Column names that are already assigned to another role.}
 }
 \value{
-One column name as a character vector of length one, or \code{NULL} when
-no column remains.
+One column name, or \code{NULL} when no column remains.
 }
 \description{
-Column names are matched without regard to case or common separators.
-When no recognized name remains, the first available column is returned.
-Text names include \code{text}, \code{body}, \code{content}, \code{response}, \code{message}, and
-\code{utterance}; label names include \code{label}, \code{labels}, \code{code}, \code{category}, and
-\code{class}; identifier names include \code{id}, \code{doc_id}, and \code{unit_id}.
+The function ignores case, spaces, and punctuation. It tries the names
+for each role in the order below. If none match, it returns the first
+available column.
+}
+\details{
+\itemize{
+\item Text uses \code{text}, \code{body}, \code{content}, \code{response}, \code{message}, or \code{utterance}.
+\item Labels use \code{label}, \code{labels}, \code{code}, \code{category}, or \code{class}.
+\item IDs use \code{id}, \code{doc_id}, or \code{unit_id}.
+}
 }
 \examples{
-cols <- c("id", "text", "label")
-text_col <- guess_column(cols, "text")
-guess_column(cols, "label", exclude = text_col)
+cols <- c("Unit ID", "Body", "rating")
+guess_column(cols, "id")
+guess_column(cols, "label", exclude = c("Unit ID", "Body"))
 }

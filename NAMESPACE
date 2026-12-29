@@ -41,7 +41,9 @@ export(usage_set_plan)
 export(usage_tile)
 export(validate_column_mapping)
 importFrom(stats,setNames)
-importFrom(utils,capture.output)
-importFrom(utils,head)
-importFrom(utils,read.csv)
-importFrom(utils,str)
+importFrom(utils,
+  capture.output,
+  head,
+  read.csv,
+  str
+)

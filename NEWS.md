@@ -1,7 +1,10 @@
-# LLMR.shiny (development version)
+# LLMR.shiny 0.2.0
 
-* The "API key not found" card now tells users to restart R after adding the key line to ~/.Renviron and points to the LLMR article [Set up a model](https://asanaei.github.io/LLMR/articles/setup.html).
-
+* Current default models.
+* Missing and rejected keys get different messages, with a link to the setup guide.
+* All effort levels. Temperature can stay blank.
+* The details table shows the model that answered and the settings not sent.
+* `build_runner()`: `in_process` keeps calls in the session's process, `log` saves their records.
 
 # LLMR.shiny 0.1.3
 

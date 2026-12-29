@@ -2,16 +2,16 @@
 % Please edit documentation in R/keys.R
 \name{live_run_blocker_ui}
 \alias{live_run_blocker_ui}
-\title{A banner shown when a live run is blocked for want of a key}
+\title{Explain why a missing key blocks a live run}
 \usage{
 live_run_blocker_ui(state)
 }
 \arguments{
-\item{state}{A \code{\link[=key_state]{key_state()}} list.}
+\item{state}{A \code{\link[=key_state]{key_state()}} result with \code{found = FALSE}.}
 }
 \value{
 A warning card.
 }
 \description{
-A banner shown when a live run is blocked for want of a key
+Explain why a missing key blocks a live run
 }

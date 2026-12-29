@@ -2,20 +2,20 @@
 % Please edit documentation in R/usage.R
 \name{usage_set_plan}
 \alias{usage_set_plan}
-\title{Record a planned run on a usage record}
+\title{Show the expected call count for the next run}
 \usage{
 usage_set_plan(state, calls, label = "Next run")
 }
 \arguments{
-\item{state}{A usage record.}
+\item{state}{A usage record from \code{\link[=usage_empty]{usage_empty()}} or \code{\link[=usage_add]{usage_add()}}.}
 
-\item{calls}{Number of calls the next run will make.}
+\item{calls}{The number of calls you expect the next run to make.}
 
-\item{label}{A short label for the planned run.}
+\item{label}{A short description of the run.}
 }
 \value{
-The updated usage record.
+The usage record with \code{planned_calls} and \code{planned_label} set.
 }
 \description{
-Record a planned run on a usage record
+Show the expected call count for the next run
 }

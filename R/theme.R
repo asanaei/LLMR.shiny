@@ -1,25 +1,16 @@
-#' Shared theme for an LLMR studio
+#' Choose a theme for a Shiny app
 #'
-#' The family theme uses a common Bootstrap palette and a studio accent only
-#' for the active navigation underline.
+#' The themes share a Bootstrap palette. Each uses a different color
+#' to underline the active tab.
 #'
-#' @param studio One of `"content"`, `"panel"`, or `"focus"`.
-#' @param ... Additional arguments passed to [bslib::bs_theme()]. The Bootstrap
-#'   version, Bootswatch base, and family colors cannot be overridden.
+#' @param studio The studio whose colors to use. Choose `"content"`,
+#'   `"panel"`, or `"focus"`.
+#' @param ... Other arguments for [bslib::bs_theme()]. The theme fixes
+#'   the Bootstrap version, the Bootswatch preset and the shared colors.
 #' @return A Bootstrap 5 `bslib` theme.
 #' @export
 #' @examples
-#' theme <- llmr_theme("content")
-#' if (interactive()) {
-#'   shiny::shinyApp(
-#'     bslib::page_navbar(
-#'       bslib::nav_panel("Home", "Demo"),
-#'       title = "LLMRcontent",
-#'       theme = theme
-#'     ),
-#'     function(input, output, session) {}
-#'   )
-#' }
+#' ui <- bslib::page_fluid("Survey results", theme = llmr_theme("panel"))
 llmr_theme <- function(studio = c("content", "panel", "focus"), ...) {
   studio <- match.arg(studio)
   dots <- list(...)

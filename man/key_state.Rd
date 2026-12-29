@@ -2,17 +2,20 @@
 % Please edit documentation in R/keys.R
 \name{key_state}
 \alias{key_state}
-\title{Key state for a provider, read from the environment only}
+\title{Check whether a provider key is present}
 \usage{
 key_state(provider)
 }
 \arguments{
-\item{provider}{Provider id.}
+\item{provider}{A provider ID.}
 }
 \value{
-A list: \code{provider}, \code{display}, \code{env_vars}, \code{found}, \code{env_var}.
+A list with the provider ID (\code{provider}), display name (\code{display})
+and variable names (\code{env_vars}). \code{found} is \code{TRUE} if a key is present.
+\code{env_var} gives the variable name or \code{NA} if the key is missing.
 }
 \description{
-Never returns the key value; only whether one was found and in which
-variable.
+The function checks the variables from \code{\link[=provider_env_vars]{provider_env_vars()}} in order
+and returns the name of the first nonempty one. It never returns the
+value or makes a request to the provider.
 }

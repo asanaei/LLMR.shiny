@@ -7,17 +7,20 @@
 read_csv_path(path, col_classes = NA, na_strings = "NA")
 }
 \arguments{
-\item{path}{File path.}
+\item{path}{The path to a CSV file.}
 
-\item{col_classes}{Passed to \code{\link[utils:read.table]{utils::read.csv()}} as \code{colClasses}. The
-default, \code{NA}, infers each column's type.}
+\item{col_classes}{Column types for the \code{colClasses} argument of
+\code{\link[utils:read.csv]{utils::read.csv()}}. The default, \code{NA}, lets R choose each type.}
 
-\item{na_strings}{Passed to \code{\link[utils:read.table]{utils::read.csv()}} as \code{na.strings}. The default
-reads the text \code{"NA"} as missing.}
+\item{na_strings}{Strings that R should read as missing. The default
+treats \code{"NA"} as missing.}
 }
 \value{
-A data frame.
+A data frame with the CSV column names.
 }
 \description{
 Read a CSV from a path
+}
+\seealso{
+\code{\link[=read_csv_upload]{read_csv_upload()}} for how to keep IDs with leading zeros.
 }

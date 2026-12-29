@@ -2,7 +2,7 @@
 % Please edit documentation in R/runners.R
 \name{is_demo_result}
 \alias{is_demo_result}
-\title{Is a result a demonstration result?}
+\title{Check whether a result contains demo output}
 \usage{
 is_demo_result(x)
 }
@@ -10,8 +10,12 @@ is_demo_result(x)
 \item{x}{A result object.}
 }
 \value{
-\code{TRUE} when the result has the demonstration class or source fields.
+\code{TRUE} if \code{x} has class \code{llmrshiny_demo_result} or if a list or
+data frame has any \code{run_mode} value equal to \code{"demo"}. A mixed data
+frame can contain live rows even when this function returns \code{TRUE}.
+The function also recognizes demo metadata in panel results and
+focus group sessions.
 }
 \description{
-Is a result a demonstration result?
+Check whether a result contains demo output
 }

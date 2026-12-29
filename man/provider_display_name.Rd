@@ -2,16 +2,16 @@
 % Please edit documentation in R/keys.R
 \name{provider_display_name}
 \alias{provider_display_name}
-\title{Display name for a provider}
+\title{Look up a provider's display name}
 \usage{
 provider_display_name(provider)
 }
 \arguments{
-\item{provider}{Provider id.}
+\item{provider}{A provider ID.}
 }
 \value{
-The display name, or the provider id.
+The display name, or the ID for an unknown provider.
 }
 \description{
-Display name for a provider
+Look up a provider's display name
 }

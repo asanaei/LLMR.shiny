@@ -3,7 +3,7 @@
 \name{demo_runner}
 \alias{demo_runner}
 \alias{print.llmrshiny_demo_result}
-\title{An offline demonstration response function}
+\title{Create an offline runner for demo results}
 \usage{
 demo_runner(
   responder = NULL,
@@ -13,21 +13,31 @@ demo_runner(
 \method{print}{llmrshiny_demo_result}(x, ...)
 }
 \arguments{
-\item{responder}{A function mapping a single input text to a response string.
-Defaults to echoing a short stub.}
+\item{responder}{A function that takes one string and returns one string.
+The default returns \code{"demo response"} for every row.}
 
-\item{text_cols}{Candidate column names to read the input text from.}
+\item{text_cols}{Column names to try in order. The runner uses the first
+one it finds and treats missing text as an empty string. If none
+match, it joins the contents of each row's \code{messages} field with
+spaces, or uses an empty string if that field is absent.}
 
 \item{x}{A demonstration result.}
 
 \item{...}{Passed to the next print method.}
 }
 \value{
-A response function of class \code{llmrshiny_demo_runner}.
+A function of class \code{llmrshiny_demo_runner}. It takes a request
+data frame and returns it with \code{response_text}, \code{success}, \code{response_id}
+and simulated counts in \code{sent_tokens}, \code{rec_tokens} and \code{total_tokens}.
+\code{\link[=annotate_demo_result]{annotate_demo_result()}} adds the demo labels. The print method
+shows \code{\link[=demo_notice]{demo_notice()}} once and returns the result invisibly.
 }
 \description{
-Returns a function accepted by \code{.runner} arguments. It adds LLMR response
-columns to a request data frame. The per-row response text is decided by
-\code{responder}, a function \code{(text) -> character}. Results are marked as
-demonstrations.
+The runner reads one text per row and calls \code{responder} on each text
+in order. You can pass it to a function that takes a \code{.runner} argument.
+The runner makes no model calls.
+}
+\examples{
+echo <- demo_runner(function(text) text)
+echo(data.frame(text = c("More buses", "Safer crossings")))
 }

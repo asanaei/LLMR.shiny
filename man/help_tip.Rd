@@ -2,25 +2,24 @@
 % Please edit documentation in R/display.R
 \name{help_tip}
 \alias{help_tip}
-\title{Inline help tooltip}
+\title{Add a help icon beside a label}
 \usage{
 help_tip(text, placement = "right")
 }
 \arguments{
-\item{text}{Help text shown by the tooltip and exposed to assistive
-technology.}
+\item{text}{The help text for the tooltip and screen readers.}
 
-\item{placement}{Tooltip placement relative to the icon.}
+\item{placement}{Where to show the tooltip relative to the icon.}
 }
 \value{
-A focusable information icon wrapped in a \code{bslib} tooltip.
+A \code{bslib} tooltip with an icon that users can reach by keyboard.
 }
 \description{
-Inline help tooltip
+Add a help icon beside a label
 }
 \examples{
 shiny::tags$label(
-  "Turn-taking flow",
-  help_tip("How the next speaker is chosen.")
+  "Speaking order",
+  help_tip("Choose how the group picks the next speaker.")
 )
 }

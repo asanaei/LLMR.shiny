@@ -2,25 +2,26 @@
 % Please edit documentation in R/io.R
 \name{map_columns}
 \alias{map_columns}
-\title{Map user columns to \code{text} (and optionally \code{labels})}
+\title{Copy the selected columns into \code{text} and \code{labels}}
 \usage{
 map_columns(data, text_col, label_col = NULL, keep_original = TRUE)
 }
 \arguments{
 \item{data}{A data frame.}
 
-\item{text_col}{Name of the column to become \code{text}.}
+\item{text_col}{The name of the column that holds the text.}
 
-\item{label_col}{Optional name of the column to become \code{labels}.}
+\item{label_col}{The name of the label column. Use \code{NULL} or \code{""} to omit it.}
 
-\item{keep_original}{Keep the original columns alongside the mapped ones.
-A pre-existing \code{text} (or \code{labels}) column that is not itself the mapped
-source is preserved under a \code{.original} suffix rather than overwritten.}
+\item{keep_original}{Keep the input columns. If another column already
+has the target name, the function adds \code{.original} to that column's
+name and a number if needed. Set this to \code{FALSE} to keep only the
+mapped columns.}
 }
 \value{
-A data frame with a \code{text} column (and \code{labels} when requested),
-always with one row per input row.
+A data frame in input row order. The \code{text} column and the
+optional \code{labels} column are character vectors.
 }
 \description{
-Map user columns to \code{text} (and optionally \code{labels})
+\code{\link[=validate_column_mapping]{validate_column_mapping()}} checks the column names before copying.
 }

@@ -2,27 +2,36 @@
 % Please edit documentation in R/io.R
 \name{read_csv_upload}
 \alias{read_csv_upload}
-\title{Read an uploaded CSV (a Shiny fileInput value)}
+\title{Read a CSV uploaded in Shiny}
 \usage{
 read_csv_upload(file, col_classes = NA, na_strings = "NA")
 }
 \arguments{
-\item{file}{A \code{fileInput} value (a list with \code{datapath}).}
+\item{file}{The value of \code{\link[shiny:fileInput]{shiny::fileInput()}} for one file.
+Its \code{datapath} field gives the path to the uploaded file.}
 
-\item{col_classes}{Passed to \code{\link[utils:read.table]{utils::read.csv()}} as \code{colClasses}. The
-default, \code{NA}, infers each column's type.}
+\item{col_classes}{Column types for the \code{colClasses} argument of
+\code{\link[utils:read.csv]{utils::read.csv()}}. The default, \code{NA}, lets R choose each type.}
 
-\item{na_strings}{Passed to \code{\link[utils:read.table]{utils::read.csv()}} as \code{na.strings}. The default
-reads the text \code{"NA"} as missing.}
+\item{na_strings}{Strings that R should read as missing. The default
+treats \code{"NA"} as missing.}
 }
 \value{
-A data frame.
+A data frame with the CSV column names.
 }
 \description{
-By default every column's type is inferred, as \code{\link[utils:read.table]{utils::read.csv()}} does, so
-an identifier such as \code{001} becomes the number 1 and two identifiers \code{001}
-and \code{01} become the same value. To keep identifiers and text exactly as
-written, read with \code{col_classes = "character"} and \code{na_strings = character(0)}, and convert the other columns afterwards with
-\code{utils::type.convert(x, as.is = TRUE, na.strings = "NA")}, which reproduces
-the default inference.
+\code{\link[utils:read.csv]{utils::read.csv()}} infers column types by default. In a column of
+digits, the IDs \code{001} and \code{01} both become 1. Use
+\code{col_classes = "character"} and \code{na_strings = character(0)} to keep
+leading zeros and literal \code{"NA"} answers. You can convert individual
+columns with \code{\link[utils:type.convert]{utils::type.convert()}} after reading the file.
+}
+\examples{
+path <- tempfile(fileext = ".csv")
+writeLines(c("id,answer", "001,NA", "01,More buses"), path)
+upload <- list(datapath = path)
+answers <- read_csv_upload(upload, col_classes = "character",
+                           na_strings = character(0))
+map_columns(answers, "answer")
+unlink(path)
 }

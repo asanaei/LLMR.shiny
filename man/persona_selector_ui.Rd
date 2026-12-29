@@ -2,21 +2,18 @@
 % Please edit documentation in R/persona_selector.R
 \name{persona_selector_ui}
 \alias{persona_selector_ui}
-\title{UI for the persona selector module}
+\title{Add a persona table to a Shiny app}
 \usage{
 persona_selector_ui(id)
 }
 \arguments{
-\item{id}{Module id.}
+\item{id}{The Shiny module ID.}
 }
 \value{
-Shiny UI elements for a live selection count and a \code{DT} output.
+Shiny controls for a selection count and a \code{DT} table. If
+\code{DT} is missing, the app displays a message about installing it.
 }
 \description{
-Renders the selectable persona table. Pair with \code{\link[=persona_selector_server]{persona_selector_server()}}.
-The table's height is set by the \code{height} argument of
-\code{\link[=persona_selector_server]{persona_selector_server()}}, which controls the scrollable body.
-}
-\seealso{
-\code{\link[=persona_selector_server]{persona_selector_server()}}.
+Pair the table with \code{\link[=persona_selector_server]{persona_selector_server()}} using the same ID.
+Set the table height in the server function.
 }

@@ -2,18 +2,37 @@
 % Please edit documentation in R/display.R
 \name{diagnostics_table}
 \alias{diagnostics_table}
-\title{Render an object's \code{diagnostics()} as a display table}
+\title{Show diagnostics and request details}
 \usage{
 diagnostics_table(x, ...)
 }
 \arguments{
-\item{x}{A result object with an \code{LLMR::diagnostics()} method.}
+\item{x}{A result with a diagnostics method, an \code{llmr_response}, or a
+data frame with a \code{response} list-column from \code{\link[LLMR:call_llm_par]{LLMR::call_llm_par()}}.}
 
-\item{...}{Passed to \code{diagnostics()}.}
+\item{...}{Arguments for the diagnostics method.}
 }
 \value{
-A data frame, or \code{NULL} when no method applies.
+A data frame. Without a diagnostics method, the table has one
+row of run details or is \code{NULL} if none are available.
 }
 \description{
-Render an object's \code{diagnostics()} as a display table
+The table adds run details to each row from \code{\link[LLMR:diagnostics]{LLMR::diagnostics()}}.
+\code{served_model} lists the model IDs the provider reported. \code{not_sent}
+lists settings that LLMR dropped entirely and did not restore.
+}
+\details{
+\code{reused_calls} counts replies that LLMR read from the log. If some
+replies lack reuse information, the table shows "at least" with the
+known count, or \code{NA} if none confirms reuse. It omits the column if
+all lack this information.
+}
+\examples{
+answers <- data.frame(item = 1:2)
+answers$response <- list(
+  list(model_version = "version A", reused = TRUE,
+       adjustments = data.frame(param = "seed", action = "dropped")),
+  list(model_version = "version A", reused = FALSE)
+)
+diagnostics_table(answers)
 }

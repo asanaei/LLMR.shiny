@@ -2,13 +2,13 @@
 % Please edit documentation in R/runners.R
 \name{demo_banner_ui}
 \alias{demo_banner_ui}
-\title{A banner announcing a demonstration result}
+\title{Label demo results in a Shiny app}
 \usage{
 demo_banner_ui()
 }
 \value{
-A warning card.
+A warning card that displays \code{\link[=demo_notice]{demo_notice()}}.
 }
 \description{
-A banner announcing a demonstration result
+Label demo results in a Shiny app
 }

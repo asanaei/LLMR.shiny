@@ -2,16 +2,16 @@
 % Please edit documentation in R/keys.R
 \name{provider_default_model}
 \alias{provider_default_model}
-\title{Default model for a provider}
+\title{Look up a provider's default model}
 \usage{
 provider_default_model(provider)
 }
 \arguments{
-\item{provider}{Provider id.}
+\item{provider}{A provider ID from \code{\link[=provider_registry]{provider_registry()}}.}
 }
 \value{
-The default model string, or \code{""} for an unknown provider.
+The default model ID, or \code{""} for an unknown provider.
 }
 \description{
-Default model for a provider
+Look up a provider's default model
 }

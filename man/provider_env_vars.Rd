@@ -2,16 +2,20 @@
 % Please edit documentation in R/keys.R
 \name{provider_env_vars}
 \alias{provider_env_vars}
-\title{Environment-variable names a provider's key may live in}
+\title{Find the environment variable names for a provider}
 \usage{
 provider_env_vars(provider)
 }
 \arguments{
-\item{provider}{Provider id.}
+\item{provider}{A provider ID.}
 }
 \value{
-A length-2 character vector \code{c("<P>_API_KEY", "<P>_KEY")}.
+A character vector of variable names in lookup order. For the
+providers in \code{\link[=provider_registry]{provider_registry()}}, \code{\link[LLMR:llm_config]{LLMR::llm_config()}} supplies the
+names. For other providers or installations without LLMR, the function
+uses \verb{<P>_API_KEY} then \verb{<P>_KEY}, where \verb{<P>} is the provider ID in
+capital letters.
 }
 \description{
-Environment-variable names a provider's key may live in
+Find the environment variable names for a provider
 }

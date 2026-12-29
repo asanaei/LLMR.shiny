@@ -2,7 +2,7 @@
 % Please edit documentation in R/keys.R
 \name{key_state_tile}
 \alias{key_state_tile}
-\title{A tile reporting key state (never the key value)}
+\title{Show whether a key is present}
 \usage{
 key_state_tile(state)
 }
@@ -13,5 +13,5 @@ key_state_tile(state)
 A \code{bslib} value box or warning card.
 }
 \description{
-A tile reporting key state (never the key value)
+Show whether a key is present
 }

@@ -2,46 +2,47 @@
 % Please edit documentation in R/usage.R
 \name{usage_add}
 \alias{usage_add}
-\title{Add usage to a session record}
+\title{Add a run to a session usage record}
 \usage{
 usage_add(state, tokens)
 }
 \arguments{
-\item{state}{A usage record, usually from \code{\link[=usage_empty]{usage_empty()}}, or \code{NULL}.}
+\item{state}{A usage record. Use \code{NULL} to start with \code{\link[=usage_empty]{usage_empty()}}.}
 
-\item{tokens}{A named list, such as the result of \code{\link[=extract_token_counts]{extract_token_counts()}}.
-It may contain \code{calls}, \code{result_rows}, \code{sent}, \code{received}, \code{total},
+\item{tokens}{A named list, usually from \code{\link[=extract_token_counts]{extract_token_counts()}}. It
+may contain \code{calls}, \code{result_rows}, \code{sent}, \code{received}, \code{total},
 \code{unknown}, \code{sent_unknown}, and \code{received_unknown}.}
 }
 \value{
 The updated record with double token subtotals and integer counts.
 \code{planned_calls} is zero and \code{planned_label} is \code{"No pending run"}.
-Other fields are retained.
+The record keeps any other fields.
 }
 \description{
-Adds call counts and token subtotals to a usage record and clears its
-pending run.
+The function adds the reported counts and clears the pending run.
+It keeps separate counts of replies with missing usage.
 }
 \details{
-Missing or \code{NA} token values contribute nothing to the stored subtotals.
-A total absent from \code{tokens} is computed from sent plus received when
-both are known and \code{unknown} is absent or zero. An explicit \code{NA} total
-remains unknown. Token values must be finite nonnegative whole numbers;
-an invalid value is treated as unknown with one warning naming the field.
+Missing token values leave the stored subtotals unchanged. If you omit
+\code{total}, the function adds \code{sent} and \code{received} when both are known
+and \code{unknown} is absent or zero. An explicit \code{NA} total stays unknown.
+Token counts must be finite nonnegative whole numbers. An invalid
+value gives a warning and counts as missing.
 
-A supplied \code{unknown} count is added to the record. If absent, it defaults
-to the call count when any token component is unknown, and zero otherwise.
-The same rule applies separately to \code{sent_unknown} and \code{received_unknown}
-using their respective components. Result rows alone do not supply these
-unknown counts.
+Supply \code{unknown} to count replies with any missing token count. If you
+omit it, the function uses \code{calls} when any token count is missing and
+zero otherwise. It uses the same rule for \code{sent_unknown} and
+\code{received_unknown}, checking each part separately. It never infers
+missing counts from \code{result_rows}.
 
-Missing call and result-row counts contribute zero. A scalar \code{NA} count
-is retained with a warning. Other counts must be finite nonnegative whole
-numbers that fit in an R integer. Fields absent from an older record
-start at zero; missingness not recorded there cannot be recovered.
+Omitted call and row counts add zero. An explicit \code{NA} count gives a
+warning and stays unknown. Other counts must be nonnegative whole
+numbers that fit in an R integer. A saved record without counts for
+missing usage starts them at zero.
 }
 \examples{
-state <- usage_add(usage_empty(), list(calls = 2, sent = 120, received = 40))
+state <- usage_set_plan(usage_empty(), calls = 2, label = "Survey")
+state <- usage_add(state, list(calls = 2, sent = 120, received = 40))
 state <- usage_add(state, list(calls = 1))
 state[c("calls", "sent", "received", "total", "unknown")]
 }

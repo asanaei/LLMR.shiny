@@ -8,18 +8,24 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Reusable 'Shiny' user interface and server components from which the graphical applications in the 'LLMR' package family are assembled.
+Provides 'Shiny' controls and server functions for applications in the 'LLMR' package family.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/asanaei/LLMR.shiny}
+  \item \url{https://asanaei.github.io/LLMR.shiny/}
   \item Report bugs at \url{https://github.com/asanaei/LLMR.shiny/issues}
 }
 
 }
 \author{
 \strong{Maintainer}: Ali Sanaei \email{sanaei@uchicago.edu}
+
+Authors:
+\itemize{
+  \item Ali Sanaei \email{sanaei@uchicago.edu}
+}
 
 }
 \keyword{internal}

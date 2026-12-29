@@ -10,16 +10,16 @@ home:
     href: https://github.com/asanaei/LLMR.shiny
 navbar:
   structure:
-    left: [reference, articles, news]
+    left: [reference, news]
     right: [github]
 reference:
-- title: Build an LLMR family GUI
+- title: Build a Shiny app
   contents:
   - llmr_theme
   - shell_sidebar
   - shell_context
   - help_tip
-- title: Providers, models, and credentials
+- title: Choose a model and check access
   contents:
   - provider_registry
   - provider_choices
@@ -30,7 +30,7 @@ reference:
   - key_state_tile
   - live_run_blocker_ui
   - build_llm_config
-- title: Data input and column mapping
+- title: Read a CSV and match columns
   contents:
   - read_csv_upload
   - read_csv_path
@@ -38,11 +38,19 @@ reference:
   - guess_column
   - validate_column_mapping
   - map_columns
-- title: Persona selection
+- title: Select personas
   contents:
   - persona_selector_ui
   - persona_selector_server
-- title: Results display and error handling
+- title: Run requests and label demo results
+  contents:
+  - build_runner
+  - demo_runner
+  - annotate_demo_result
+  - is_demo_result
+  - demo_notice
+  - demo_banner_ui
+- title: Show results and handle errors
   contents:
   - report_text
   - text_block_output
@@ -51,18 +59,10 @@ reference:
   - condition_category
   - safe_llmr_call
   - install_guidance_ui
-- title: Session usage and run planning
+- title: Track calls and token usage
   contents:
   - usage_empty
   - usage_set_plan
+  - extract_token_counts
   - usage_add
   - usage_tile
-  - extract_token_counts
-- title: Live and demonstration execution
-  contents:
-  - build_runner
-  - demo_runner
-  - demo_notice
-  - is_demo_result
-  - annotate_demo_result
-  - demo_banner_ui

@@ -2,18 +2,18 @@
 % Please edit documentation in R/guards.R
 \name{install_guidance_ui}
 \alias{install_guidance_ui}
-\title{Install-guidance card for a missing package}
+\title{Show how to install a missing package}
 \usage{
 install_guidance_ui(package, title = package)
 }
 \arguments{
-\item{package}{Package name.}
+\item{package}{The name of the missing package.}
 
-\item{title}{Card title (defaults to the package name).}
+\item{title}{The name to show in the card heading.}
 }
 \value{
-A \code{bslib::card} with an installation command.
+A \code{\link[bslib:card]{bslib::card()}} with an installation command.
 }
 \description{
-Install-guidance card for a missing package
+Show how to install a missing package
 }

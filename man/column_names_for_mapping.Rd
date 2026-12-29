@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{column_names_for_mapping}
 \alias{column_names_for_mapping}
-\title{Column names of a data frame, for a mapping select input}
+\title{List column names for a Shiny menu}
 \usage{
 column_names_for_mapping(data)
 }
@@ -13,5 +13,5 @@ column_names_for_mapping(data)
 A character vector of column names.
 }
 \description{
-Column names of a data frame, for a mapping select input
+List column names for a Shiny menu
 }

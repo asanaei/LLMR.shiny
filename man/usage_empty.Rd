@@ -2,17 +2,17 @@
 % Please edit documentation in R/usage.R
 \name{usage_empty}
 \alias{usage_empty}
-\title{Create an empty session usage record}
+\title{Start a session usage record}
 \usage{
 usage_empty()
 }
 \value{
-A named list with zero numeric counters \code{calls}, \code{result_rows},
-\code{sent}, \code{received}, \code{total}, \code{unknown}, \code{sent_unknown},
-\code{received_unknown}, and \code{planned_calls}. Token subtotals are doubles;
-the other counters are integers. \code{planned_label} is initialized to
-\code{"No pending run"}.
+A named list. The token subtotals \code{sent}, \code{received}, and
+\code{total} start at zero as doubles. The integer counts \code{calls},
+\code{result_rows}, \code{unknown}, \code{sent_unknown}, \code{received_unknown}, and
+\code{planned_calls} start at zero. \code{planned_label} is \code{"No pending run"}.
 }
 \description{
-Initializes the counters used by \code{\link[=usage_add]{usage_add()}} and \code{\link[=usage_tile]{usage_tile()}}.
+\code{\link[=usage_add]{usage_add()}} updates the record after a run. \code{\link[=usage_tile]{usage_tile()}} shows it
+in the app.
 }

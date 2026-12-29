@@ -1,20 +1,20 @@
-# keys.R -----------------------------------------------------------------------
-# Providers and their keys. Keys are read from environment variables only,
-# following the formula c("<PROVIDER>_API_KEY", "<PROVIDER>_KEY"). These
-# components never accept a pasted key or print a key value.
-
-#' Provider registry
+#' Look up providers and their default models
 #'
-#' The registry supplies a working default model for each provider. Set the
-#' `LLMR.shiny.default_models` option to a named character vector to replace
-#' selected defaults without changing the others.
+#' The sidebar suggests a model for each provider. Users can type another
+#' model ID. Set the `LLMR.shiny.default_models` option to change the
+#' suggestions for your R session.
 #'
-#' Built-in defaults are `openai/gpt-oss-20b` for Groq and Together,
-#' `gpt-4o-mini` for OpenAI, `claude-haiku-4-5` for Anthropic,
-#' `deepseek-v4-flash` for DeepSeek, and `gemini-3.1-flash-lite` for Gemini.
+#' The defaults are `openai/gpt-oss-20b` for Groq, `gpt-6-luna` for OpenAI,
+#' `claude-haiku-5-5` for Anthropic, `Qwen/Qwen3.5-9B` for Together,
+#' `deepseek-flash` for DeepSeek, and `gemini-3.5-flash-lite` for Gemini.
 #'
-#' @param default_models A named character vector of provider model defaults.
-#' @return A data frame of `provider`, `display`, and `default_model`.
+#' @param default_models A character vector of model IDs named by provider.
+#'   Providers you leave out keep their built-in defaults.
+#' @return A data frame with one row per provider. `provider` is the ID,
+#'   `display` is the name shown in the sidebar and `default_model` is the
+#'   suggested model ID.
+#' @examples
+#' provider_registry(c(groq = "openai/gpt-oss-120b"))
 #' @export
 provider_registry <- function(
     default_models = getOption("LLMR.shiny.default_models", character())) {
@@ -23,11 +23,11 @@ provider_registry <- function(
   )
   defaults <- c(
     "openai/gpt-oss-20b",
-    "gpt-4o-mini",
-    "claude-haiku-4-5",
-    "openai/gpt-oss-20b",
-    "deepseek-v4-flash",
-    "gemini-3.1-flash-lite"
+    "gpt-6-luna",
+    "claude-haiku-5-5",
+    "Qwen/Qwen3.5-9B",
+    "deepseek-flash",
+    "gemini-3.5-flash-lite"
   )
   overrides <- unname(default_models[providers])
   has_override <- !is.na(overrides)
@@ -42,32 +42,30 @@ provider_registry <- function(
   )
 }
 
-#' Provider choices for a select input
+#' List provider choices for a Shiny menu
 #'
-#' @return A named character vector (`display` -> `provider`).
+#' @return A character vector of provider IDs named by display name.
 #' @export
 provider_choices <- function() {
   reg <- provider_registry()
   stats::setNames(reg$provider, reg$display)
 }
 
-#' Default model for a provider
+#' Look up a provider's default model
 #'
-#' @param provider Provider id.
-#' @return The default model string, or `""` for an unknown provider.
+#' @param provider A provider ID from [provider_registry()].
+#' @return The default model ID, or `""` for an unknown provider.
 #' @export
 provider_default_model <- function(provider) {
   reg <- provider_registry()
   hit <- reg$default_model[match(provider, reg$provider)]
-  # match() yields NA (a length-1 NA, which %||% does not catch) for an unknown
-  # provider; fall back to "" as documented so custom providers extend cleanly.
   if (length(hit) != 1L || is.na(hit)) "" else hit
 }
 
-#' Display name for a provider
+#' Look up a provider's display name
 #'
-#' @param provider Provider id.
-#' @return The display name, or the provider id.
+#' @param provider A provider ID.
+#' @return The display name, or the ID for an unknown provider.
 #' @export
 provider_display_name <- function(provider) {
   reg <- provider_registry()
@@ -75,23 +73,40 @@ provider_display_name <- function(provider) {
   if (length(hit) != 1L || is.na(hit)) provider else hit
 }
 
-#' Environment-variable names a provider's key may live in
+#' Find the environment variable names for a provider
 #'
-#' @param provider Provider id.
-#' @return A length-2 character vector `c("<P>_API_KEY", "<P>_KEY")`.
+#' @param provider A provider ID.
+#' @return A character vector of variable names in lookup order. For the
+#'   providers in [provider_registry()], [LLMR::llm_config()] supplies the
+#'   names. For other providers or installations without LLMR, the function
+#'   uses `<P>_API_KEY` then `<P>_KEY`, where `<P>` is the provider ID in
+#'   capital letters.
 #' @export
 provider_env_vars <- function(provider) {
+  id <- tolower(provider)
+  reg <- provider_registry()
+  row <- match(id, reg$provider)
+  if (length(row) == 1L && !is.na(row) && pkg_available("LLMR")) {
+    vars <- LLMR::llm_config(id, reg$default_model[row])$api_key$ref
+    if (!length(vars) || anyNA(vars) || any(!nzchar(vars))) {
+      stop("LLMR did not supply key variable names for ", id, ".", call. = FALSE)
+    }
+    return(vars)
+  }
   p <- toupper(provider)
   c(paste0(p, "_API_KEY"), paste0(p, "_KEY"))
 }
 
-#' Key state for a provider, read from the environment only
+#' Check whether a provider key is present
 #'
-#' Never returns the key value; only whether one was found and in which
-#' variable.
+#' The function checks the variables from [provider_env_vars()] in order
+#' and returns the name of the first nonempty one. It never returns the
+#' value or makes a request to the provider.
 #'
-#' @param provider Provider id.
-#' @return A list: `provider`, `display`, `env_vars`, `found`, `env_var`.
+#' @param provider A provider ID.
+#' @return A list with the provider ID (`provider`), display name (`display`)
+#'   and variable names (`env_vars`). `found` is `TRUE` if a key is present.
+#'   `env_var` gives the variable name or `NA` if the key is missing.
 #' @export
 key_state <- function(provider) {
   provider <- provider %||% "groq"
@@ -108,7 +123,7 @@ key_state <- function(provider) {
   )
 }
 
-#' A tile reporting key state (never the key value)
+#' Show whether a key is present
 #'
 #' @param state A [key_state()] list.
 #' @return A `bslib` value box or warning card.
@@ -142,9 +157,9 @@ key_state_tile <- function(state) {
   )
 }
 
-#' A banner shown when a live run is blocked for want of a key
+#' Explain why a missing key blocks a live run
 #'
-#' @param state A [key_state()] list.
+#' @param state A [key_state()] result with `found = FALSE`.
 #' @return A warning card.
 #' @export
 live_run_blocker_ui <- function(state) {
@@ -154,7 +169,7 @@ live_run_blocker_ui <- function(state) {
     bslib::card_body(
       shiny::tags$p(
         paste0(
-          "No key was read for ", state$display, ". Set ",
+          "No API key was found for ", state$display, ". Set ",
           paste(state$env_vars, collapse = " or "),
           " in ~/.Renviron and restart R."
         )

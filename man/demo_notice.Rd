@@ -2,13 +2,13 @@
 % Please edit documentation in R/runners.R
 \name{demo_notice}
 \alias{demo_notice}
-\title{Demo-result notice string}
+\title{Get the demo notice}
 \usage{
 demo_notice()
 }
 \value{
-The marker text stamped on every demo result.
+The string that \code{\link[=demo_runner]{demo_runner()}} puts in the \code{demo_notice} column.
 }
 \description{
-Demo-result notice string
+Get the demo notice
 }

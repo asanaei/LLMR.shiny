@@ -2,18 +2,38 @@
 % Please edit documentation in R/runners.R
 \name{build_runner}
 \alias{build_runner}
-\title{Build an execution function for a mode}
+\title{Choose a demo or live runner}
 \usage{
-build_runner(mode, responder = NULL)
+build_runner(mode, responder = NULL, in_process = FALSE, log = NULL)
 }
 \arguments{
-\item{mode}{\code{"demo"} or \code{"live"}.}
+\item{mode}{Use \code{"demo"} for offline results or \code{"live"} to send requests.}
 
-\item{responder}{Optional demonstration responder (see \code{\link[=demo_runner]{demo_runner()}}).}
+\item{responder}{A function for demo replies. See \code{\link[=demo_runner]{demo_runner()}}.}
+
+\item{in_process}{Set this to \code{TRUE} to run live calls in the current R
+process. This requires the future package. The runner restores your
+worker settings even if a call fails. By default LLMR chooses the workers.}
+
+\item{log}{Optional file path for this run. When logging is active,
+LLMR keeps its destination and reuse setting. The runner copies
+only the records appended during each call. Otherwise LLMR logs
+directly to this file and keeps draw counts between calls.}
 }
 \value{
-A callable function that accepts a request data frame.
+A function that takes a request data frame. In live mode it
+passes the data and any extra arguments to \code{\link[LLMR:call_llm_par]{LLMR::call_llm_par()}}
+and returns an \code{llmr_experiment} data frame. Check \code{success} for each
+row. In demo mode it returns a data frame labeled by \code{\link[=demo_runner]{demo_runner()}}.
 }
 \description{
-Build an execution function for a mode
+Demo runs use \code{\link[=demo_runner]{demo_runner()}}. Live runs need LLMR and a data frame
+with two list-columns. Each row needs an \code{llm_config} in \code{config} and
+its messages in \code{messages}. Use \code{\link[=build_llm_config]{build_llm_config()}} for the settings.
+}
+\examples{
+run <- build_runner("demo")
+result <- run(data.frame(text = "More buses"))
+is_demo_result(result)
+run_here <- build_runner("live", in_process = TRUE)
 }

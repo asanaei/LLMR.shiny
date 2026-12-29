@@ -2,73 +2,70 @@
 % Please edit documentation in R/runners.R
 \name{extract_token_counts}
 \alias{extract_token_counts}
-\title{Summarize call counts and token usage}
+\title{Count calls and tokens in a result}
 \usage{
 extract_token_counts(x, fallback_calls = 0L)
 }
 \arguments{
-\item{x}{A result data frame, or a list containing data frames. A data
-frame supplied directly is used as given. List components are ranked
-by their columns in the following order.
-\enumerate{
-\item Both call identifiers and tokens.
-\item Call identifiers only.
-\item Tokens only.
-\item Neither.
-}
-Ties use the first frame and produce a warning naming the candidates.}
+\item{x}{A result data frame or a list of data frames. For a list, the
+function prefers a frame with both IDs and token counts, then one
+with IDs alone, then one with counts alone, then any other frame.
+A tie gives a warning and the first tied frame wins.}
 
-\item{fallback_calls}{A nonnegative whole-number call count used when
-\code{x} contains no data frame. A positive count has unknown usage.
-\code{NA} is retained with a warning. Counts must fit in an R integer.}
+\item{fallback_calls}{The number of calls to count if \code{x} contains no
+data frame. Supply a nonnegative whole number that fits in an R
+integer. A positive count has unknown usage. \code{NA} stays unknown
+and gives a warning.}
 }
 \value{
-A named list with double token subtotals \code{sent}, \code{received}, and
+A named list with double subtotals \code{sent}, \code{received}, and
 \code{total}, and integer counts \code{unknown}, \code{sent_unknown}, and
-\code{received_unknown}. A subtotal is \code{NA} when no value is reported and
-\code{unknown} is positive; otherwise an empty subtotal is zero.
+\code{received_unknown}. A subtotal with no reported values is \code{NA} if
+any usage is unknown and zero otherwise.
 
-The list contains \code{calls} when an identifier column qualifies or the
-fallback is used. It also contains \code{calls} when an identifier column
-exists and every live row is failed and unidentified. Otherwise it
-contains \code{result_rows}. Demonstration rows add \code{result_rows}, including
-when identifiable live calls are present.
+\code{calls} gives the number of calls when the IDs or fallback allow a
+count. Otherwise \code{result_rows} gives the row count. A mix of demo
+rows and identifiable live calls gives both fields.
 }
 \description{
-Reads token counts from a result data frame for use by \code{\link[=usage_add]{usage_add()}}.
+The function sums the reported counts for \code{\link[=usage_add]{usage_add()}}. It includes
+usage from attempted calls that failed. Demo rows, skipped requests
+and replies read from a log contribute only to \code{result_rows}.
 }
 \details{
-A row's total is its reported \code{total_tokens} value. If it is missing,
-the total is computed from \code{sent_tokens} and \code{rec_tokens} when both are
-known. Each component is summed over its reported values, including
-failed calls. An absent column supplies missing values. Nonnumeric,
-negative, fractional, and non-finite values are treated as missing with
-one warning per column. A logical column containing only \code{NA} is accepted
-as missing without a warning.
+\strong{Token counts.} The function uses each row's \code{total_tokens}, or adds
+\code{sent_tokens} and \code{rec_tokens} if the total is missing and both are
+known. A missing column counts as missing data. The function warns once
+per column with nonnumeric, negative, fractional or nonfinite counts
+and treats those values as missing. A logical column of \code{NA} values
+needs no conversion and gives no warning.
 
-The integer \code{unknown} count includes live rows missing any count after
-computing the total. \code{sent_unknown} and \code{received_unknown} count rows
-missing the respective component. A row with \code{rowpack_row > 1} is excluded
-from these counts only when a live row with the same \code{rowpack_id} and
-\code{rowpack_row == 1} is present.
+\code{unknown} counts live rows missing any count after this calculation.
+\code{sent_unknown} and \code{received_unknown} count rows missing sent and
+received counts, respectively.
+When rows share a request, the first row can hold usage for all of them.
+The function excludes later rows (\code{rowpack_row > 1}) from these counts
+only if a live row with the same \code{rowpack_id} and \code{rowpack_row == 1}
+is present.
 
-Call identifiers are considered in the order \code{call_id}, \code{request_id},
-then \code{response_id}. The first column with complete identifiers on at
-least one live row and on every nonfailed live row is used. Distinct
-identifiers count as calls. A list-column may contain several identifiers
-per row; missing or empty entries make that row incomplete. Failed rows
-(\code{success = FALSE}) with incomplete identifiers add one call each. If an identifier column exists
-but every live row is failed and unidentified, each row counts as one call.
+\strong{Call counts.} The function tries \code{call_id}, \code{request_id}, then
+\code{response_id}. It uses the first column with complete IDs on at least
+one live row and on every live row that did not fail. Each distinct
+ID counts once. A list-column can hold several IDs per row. An empty
+entry or a missing ID makes a row incomplete. Each failed row
+(\code{success = FALSE}) with incomplete IDs adds one call.
 
-If no identifier column qualifies, live rows are counted as result rows.
-Incomplete identifiers on nonfailed rows produce a warning. Rows with
-\code{run_mode = "demo"} add result rows and no tokens. If \code{run_mode} is absent,
-the \code{llmrshiny_demo_result} class marks the whole frame as demonstration
-output.
+If all live rows failed, the function counts one call per row when an
+ID column has no complete IDs and no other ID column qualifies.
+Otherwise, when no column qualifies, it counts result rows and warns
+if any row that did not fail has incomplete IDs.
+
+\code{run_mode = "demo"} marks demo rows. If \code{run_mode} is absent, the
+\code{llmrshiny_demo_result} class marks the entire frame as demo output.
 }
 \examples{
-calls <- data.frame(response_id = c("r1", "r2", "r3"),
-                    sent_tokens = c(100L, 110L, NA),
-                    rec_tokens = c(20L, 21L, NA))
+calls <- data.frame(response_id = c("r1", "r2"),
+                    sent_tokens = c(100L, 110L),
+                    rec_tokens = c(20L, NA))
 extract_token_counts(calls)
 }

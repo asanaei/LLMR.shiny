@@ -7,24 +7,23 @@
 usage_tile(state)
 }
 \arguments{
-\item{state}{A usage record, usually updated by \code{\link[=usage_add]{usage_add()}}, or \code{NULL}.}
+\item{state}{A usage record from \code{\link[=usage_add]{usage_add()}}, or \code{NULL} for an empty record.}
 }
 \value{
-A value box created by \code{\link[bslib:value_box]{bslib::value_box()}}.
+A value box from \code{\link[bslib:value_box]{bslib::value_box()}}.
 }
 \description{
-Creates a value box showing recorded calls, result rows, and sent and
-received token subtotals. A pending run is shown when its planned call
-count is positive.
+The box shows recorded calls and any result rows counted separately.
+It shows the next run if the expected call count is positive.
 }
 \details{
-Each component uses its own unknown count. A zero unknown count gives the
-exact subtotal. Otherwise a zero subtotal is labeled "unknown" and a
-positive subtotal is prefixed by "at least". An \code{NA} subtotal is labeled
-"unknown". If both components are unknown, the box displays
-"Token usage unknown". The \code{unknown} field gives the number of replies
-with incomplete usage in a separate line.
+The box checks missing counts separately for sent and received tokens.
+It shows each complete subtotal as a number. When some counts are
+missing, it shows "at least" before a positive subtotal and "unknown"
+for zero. An \code{NA} subtotal also displays as "unknown". If both parts
+are unknown, the box says "Token usage unknown". A separate line gives
+the number of replies with incomplete usage.
 
-Unknown counts absent from older records are treated as zero. An \code{NA}
-call or result-row count is displayed as unknown.
+The box treats missing count fields in saved records as zero. It shows
+an explicit \code{NA} call or row count as unknown.
 }

@@ -2,13 +2,13 @@
 % Please edit documentation in R/keys.R
 \name{provider_choices}
 \alias{provider_choices}
-\title{Provider choices for a select input}
+\title{List provider choices for a Shiny menu}
 \usage{
 provider_choices()
 }
 \value{
-A named character vector (\code{display} -> \code{provider}).
+A character vector of provider IDs named by display name.
 }
 \description{
-Provider choices for a select input
+List provider choices for a Shiny menu
 }

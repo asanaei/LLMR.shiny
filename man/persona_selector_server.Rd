@@ -2,7 +2,7 @@
 % Please edit documentation in R/persona_selector.R
 \name{persona_selector_server}
 \alias{persona_selector_server}
-\title{Server for the persona selector module}
+\title{Get the rows selected in a persona table}
 \usage{
 persona_selector_server(
   id,
@@ -14,34 +14,45 @@ persona_selector_server(
 )
 }
 \arguments{
-\item{id}{Module id.}
+\item{id}{The ID you gave \code{\link[=persona_selector_ui]{persona_selector_ui()}}.}
 
-\item{data}{A persona data frame (or a \code{reactive} returning one).}
+\item{data}{A data frame with one row per person, or a reactive
+expression that returns one.}
 
-\item{overview}{Optional overview data frame, or a function \verb{function(df)}
-building one. Defaults to \code{\link[LLMR:llm_persona_overview]{LLMR::llm_persona_overview()}} when LLMR is
-available, else the first columns of \code{data}.}
+\item{overview}{A data frame in the same row order as \code{data}, or a
+function that builds one from \code{data}. The default uses
+\code{\link[LLMR:llm_persona_overview]{LLMR::llm_persona_overview()}} when available. If LLMR is missing,
+the table shows the first six columns of \code{data}. If the default
+overview fails, the function warns and shows those columns.}
 
-\item{page_length}{Rows per page in the table. Default \code{8}.}
+\item{page_length}{The number of rows per page. The default is 8.}
 
-\item{height}{CSS height for the scrollable table body. Default \code{"260px"}.}
+\item{height}{The height of the scrollable table body in CSS units.}
 
-\item{empty_selection_note}{Optional text appended to the count when no rows
-are selected. Set \code{NULL} to show the count alone.}
+\item{empty_selection_note}{Text to show when the user selects no rows.
+The default says the app will draw a sample. The selector itself
+draws no sample. Set this to \code{NULL} to show only the count.}
 }
 \value{
-A \code{reactive} returning an integer vector of selected row indices into
-\code{data} (\code{integer(0)} when nothing is selected). When \code{DT} is not installed
-the module renders nothing and the reactive is always \code{integer(0)},
-matching the install guidance shown by \code{\link[=persona_selector_ui]{persona_selector_ui()}}.
+A reactive expression that returns the selected row numbers
+in \code{data} as integers. It returns \code{integer(0)} when the selection
+is empty or \code{DT} is missing.
 }
 \description{
-Renders a compact overview of \code{data} as a multi-select table, reports the
-live selected-row count, and returns the selected row indices (relative to
-\code{data}) as a reactive. When \code{data} carries the persona contract (see
-\code{\link[LLMR:llm_persona_overview]{LLMR::llm_persona_overview()}}), the overview columns are chosen
-automatically; otherwise the first few columns are shown.
+The table starts in input order and includes up to 500 rows. The count
+tells users when the table shows only part of the data. The selector
+passes numbers to the table without display rounding. It sends
+plain numeric columns of whole numbers as text if a value has
+magnitude of at least 2^53. Supply IDs as text to keep leading zeros
+and digits beyond the precision of R numbers.
 }
-\seealso{
-\code{\link[=persona_selector_ui]{persona_selector_ui()}}.
+\examples{
+people <- data.frame(id = c("001", "002"), age = c(24, 51))
+ui <- shiny::fluidPage(persona_selector_ui("people"), shiny::tableOutput("chosen"))
+server <- function(input, output, session) {
+  selected <- persona_selector_server("people", people, overview = people,
+                                      empty_selection_note = NULL)
+  output$chosen <- shiny::renderTable(people[selected(), , drop = FALSE])
+}
+app <- shiny::shinyApp(ui, server)
 }

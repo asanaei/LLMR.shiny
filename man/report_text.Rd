@@ -2,18 +2,24 @@
 % Please edit documentation in R/display.R
 \name{report_text}
 \alias{report_text}
-\title{Render an object's \code{report()} prose, falling back to print output}
+\title{Get report text for a Shiny output}
 \usage{
 report_text(x, ...)
 }
 \arguments{
-\item{x}{A result object with an \code{LLMR::report()} method, or any object.}
+\item{x}{A result to display.}
 
-\item{...}{Passed to \code{report()}.}
+\item{...}{Arguments for the report method.}
 }
 \value{
-A character scalar of report text.
+One string with line breaks between lines of output.
 }
 \description{
-Render an object's \code{report()} prose, falling back to print output
+The function calls \code{\link[LLMR:report]{LLMR::report()}} if \code{x} has a report method.
+Otherwise, it captures the printed value. For a data frame from
+\code{\link[LLMR:llm_mutate]{LLMR::llm_mutate()}}, call \code{LLMR::report(x)} directly to get the
+methods paragraph.
+}
+\seealso{
+\code{\link[=text_block_output]{text_block_output()}}
 }

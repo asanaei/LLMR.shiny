@@ -2,33 +2,24 @@
 % Please edit documentation in R/theme.R
 \name{llmr_theme}
 \alias{llmr_theme}
-\title{Shared theme for an LLMR studio}
+\title{Choose a theme for a Shiny app}
 \usage{
 llmr_theme(studio = c("content", "panel", "focus"), ...)
 }
 \arguments{
-\item{studio}{One of \code{"content"}, \code{"panel"}, or \code{"focus"}.}
+\item{studio}{The studio whose colors to use. Choose \code{"content"},
+\code{"panel"}, or \code{"focus"}.}
 
-\item{...}{Additional arguments passed to \code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The Bootstrap
-version, Bootswatch base, and family colors cannot be overridden.}
+\item{...}{Other arguments for \code{\link[bslib:bs_theme]{bslib::bs_theme()}}. The theme fixes
+the Bootstrap version, the Bootswatch preset and the shared colors.}
 }
 \value{
 A Bootstrap 5 \code{bslib} theme.
 }
 \description{
-The family theme uses a common Bootstrap palette and a studio accent only
-for the active navigation underline.
+The themes share a Bootstrap palette. Each uses a different color
+to underline the active tab.
 }
 \examples{
-theme <- llmr_theme("content")
-if (interactive()) {
-  shiny::shinyApp(
-    bslib::page_navbar(
-      bslib::nav_panel("Home", "Demo"),
-      title = "LLMRcontent",
-      theme = theme
-    ),
-    function(input, output, session) {}
-  )
-}
+ui <- bslib::page_fluid("Survey results", theme = llmr_theme("panel"))
 }
